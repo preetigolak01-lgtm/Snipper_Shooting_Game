@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sniper Shooting Game</title>
+
+<style>
+
+body{
+margin:0;
+background:#111;
+color:white;
+text-align:center;
+font-family:Arial;
+}
+
+canvas{
+background:#222;
+display:block;
+margin:auto;
+border:3px solid white;
+cursor:crosshair;
+}
+
+#score{
+font-size:20px;
+margin:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎯 Sniper Shooting Game</h1>
+<div id="score">Score: 0</div>
+
+<canvas id="game" width="800" height="500"></canvas>
+
+<script>
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let score = 0;
+
+let target = {
+x:100,
+y:200,
+radius:30,
+dx:3
+};
+
+let crosshair = {x:0,y:0};
+
+canvas.addEventListener("mousemove", function(e){
+
+const rect = canvas.getBoundingClientRect();
+
+crosshair.x = e.clientX - rect.left;
+crosshair.y = e.clientY - rect.top;
+
+});
+
+canvas.addEventListener("click", shoot);
+
+function shoot(){
+
+let dist = Math.sqrt(
+(crosshair.x - target.x)*(crosshair.x - target.x) +
+(crosshair.y - target.y)*(crosshair.y - target.y)
+);
+
+if(dist < target.radius){
+
+score += 10;
+document.getElementById("score").innerText = "Score: " + score;
+
+target.x = Math.random() * 700 + 50;
+target.y = Math.random() * 400 + 50;
+
+}
+
+}
+
+function update(){
+
+target.x += target.dx;
+
+if(target.x > canvas.width - target.radius || target.x < target.radius){
+target.dx *= -1;
+}
+
+}
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="red";
+ctx.beginPath();
+ctx.arc(target.x,target.y,target.radius,0,Math.PI*2);
+ctx.fill();
+
+ctx.strokeStyle="white";
+ctx.lineWidth=2;
+
+ctx.beginPath();
+ctx.moveTo(crosshair.x-15,crosshair.y);
+ctx.lineTo(crosshair.x+15,crosshair.y);
+ctx.moveTo(crosshair.x,crosshair.y-15);
+ctx.lineTo(crosshair.x,crosshair.y+15);
+ctx.stroke();
+
+}
+
+function gameLoop(){
+
+update();
+draw();
+requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
